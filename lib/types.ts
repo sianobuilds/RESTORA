@@ -1,0 +1,13 @@
+export type Row = Record<string, string | number | null>;
+export type Role = 'super'|'operations'|'hr'|'manager'|'pos'|'kitchen'|'employee';
+export const roleNames: Record<Role,string> = {super:'본사 최고 관리자',operations:'본사 운영 관리자',hr:'본사 인사·회계 담당자',manager:'매장 관리자',pos:'POS 직원',kitchen:'주방 직원',employee:'일반 직원'};
+export type User = {id:string;role_id:Role;store_id:string|null;employee_id:string|null;name:string};
+export const headquarters=(r:Role)=>['super','operations','hr'].includes(r);
+export const managers:Role[]=['super','operations','manager'];
+export const people:Role[]=['super','hr','manager'];
+export const money=(n:unknown)=>Math.round(Number(n)||0).toLocaleString('ko-KR')+'원';
+export const dateKey=(d=new Date())=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
+export const timeKey=(d=new Date())=>new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',hour12:false}).format(d);
+export const num=(r:Row,k:string)=>Number(r[k]??0);
+export const str=(r:Row,k:string)=>String(r[k]??'');
+export const idOf=(r:Row)=>str(r,'id');
