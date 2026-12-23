@@ -59,7 +59,7 @@ async function improveQuantities(worker:Worker,passes:Pass[],merged:ExtractionCa
  const results:OCRPass[]=[];
  const targets=merged.lines.filter(l=>!l.unit||l.quantity===null||lineComputedAmount(l)!==l.amount).slice(0,12);
  if(!targets.length)return results;
- await worker.reinitialize(['eng'],OEM.LSTM_ONLY);
+ await worker.reinitialize('eng',OEM.LSTM_ONLY);
  await worker.setParameters({tessedit_pageseg_mode:PSM.SINGLE_LINE,tessedit_char_whitelist:'0123456789.,kgKGLlmlMLEAeaPCS pcs',user_defined_dpi:'300'});
  for(const target of targets){
   const sources=passes.flatMap(pass=>pass.candidate.lines.filter(l=>l.amount===target.amount&&l.unitCost===target.unitCost&&l.quantityBox&&Math.abs(pass.data.rotateRadians??0)<0.01).map(l=>({pass,line:l}))).sort((a,b)=>(b.line.confidence??0)-(a.line.confidence??0));
@@ -122,6 +122,6 @@ export async function recognizeInvoice(attachment:string,rotation=0):Promise<Inv
   return result;
  }catch(error){
   console.error('RESTORA invoice OCR failed',error instanceof Error?error.message:String(error));
-  fail('OCR 엔진 초기화 또는 인식에 실패했습니다. 이미지와 한국어·영어 학습 데이터 상태를 확인하고 다시 시도하세요.',502);
+  return fail('OCR 엔진 초기화 또는 인식에 실패했습니다. 이미지와 한국어·영어 학습 데이터 상태를 확인하고 다시 시도하세요.',502);
  }finally{await worker?.terminate();}
 }
